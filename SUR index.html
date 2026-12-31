@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta name="google-site-verification" content="oAumrqPZDkPOhPQu0LU-Qg1OdDgHDraJbN1MZD9ZhPM" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADBOOST DZ | منصة الإعلانات الجزائرية</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d18;--line:#252540;--text:#eef0ff;--mute:#9a9cc0;--g:linear-gradient(100deg,#1f5cff,#8b3dff);color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--text);font:16px/1.7 'IBM Plex Sans Arabic',sans-serif}
+a{color:inherit;text-decoration:none}h1,h2,h3{font-family:Alexandria,sans-serif;line-height:1.5}h2{margin:32px 0 14px}
+header,main,footer{max-width:1100px;margin:auto;padding:14px 16px}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap}nav{display:flex;gap:14px;flex-wrap:wrap;margin-inline-start:auto;align-items:center}
+.logo{font:800 1.35rem Alexandria;direction:ltr}.logo b{background:var(--g);-webkit-background-clip:text;color:transparent}
+.hero{text-align:center;padding:48px 14px;border-radius:24px;background:radial-gradient(ellipse at top,#2a1668,#07071a 70%)}.hero h1{font-size:clamp(1.6rem,5vw,2.8rem);margin-bottom:18px}
+input,select,textarea{width:100%;background:#08080f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+button,.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:9px 18px;font:600 .95rem 'IBM Plex Sans Arabic';cursor:pointer;display:inline-block}
+button.alt,.btn.alt{background:none;border:1px solid var(--line)}button:disabled{opacity:.5}:focus-visible{outline:2px solid #6fa0ff}
+form{display:grid;gap:10px}.narrow{max-width:480px;margin:24px auto}
+.filters{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.card img{width:100%;aspect-ratio:4/3;object-fit:cover}.card div,.pad{padding:12px}
+.vip{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--g) border-box;box-shadow:0 0 26px #6b35ff55}
+.price{color:#8fb4ff;font-weight:600}small{color:var(--mute)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.item{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:16px;inset-inline:16px;background:#1b1b35;border:1px solid #8b3dff;border-radius:10px;padding:12px;text-align:center;z-index:9}#toast:empty{display:none}
+</style>
+</head>
+<body>
+<header><a class="logo" href="#/">ADBOOST <b>DZ</b></a><nav id="nav"></nav></header>
+<main id="app">جارٍ التحميل…</main>
+<footer><small>© ADBOOST DZ — <a href="#/pricing">الباقات</a> | <a href="#/contact">اتصل بنا</a></small></footer>
+<div id="toast" role="status"></div>
+
+<script>
+// ===== الإعدادات: املأها قبل النشر =====
+const SUPABASE_URL='https://vnkvopvyzliizimdxtvd.supabase.co', SUPABASE_KEY='sb_publishable_OwfJHeBOzbB8qrh9XUMsAA_loEDfNv0';
+const PAY_INFO='ضع هنا رقم حساب CCP أو RIP بريدي موب واسم صاحبه';
+// =====================================
+const CATS=['سيارات','عقارات','هواتف','إلكترونيات','أثاث ومنزل','ملابس','وظائف','خدمات','أخرى'];
+const W='أدرار,الشلف,الأغواط,أم البواقي,باتنة,بجاية,بسكرة,بشار,البليدة,البويرة,تمنراست,تبسة,تلمسان,تيارت,تيزي وزو,الجزائر,الجلفة,جيجل,سطيف,سعيدة,سكيكدة,سيدي بلعباس,عنابة,قالمة,قسنطينة,المدية,مستغانم,المسيلة,معسكر,ورقلة,وهران,البيض,إليزي,برج بوعريريج,بومرداس,الطارف,تندوف,تيسمسيلت,الوادي,خنشلة,سوق أهراس,تيبازة,ميلة,عين الدفلى,النعامة,عين تموشنت,غرداية,غليزان,تيميمون,برج باجي مختار,أولاد جلال,بني عباس,عين صالح,عين قزام,تقرت,جانت,المغير,المنيعة,أفلو,بريكة,القنطرة,بئر العاتر,العريشة,قصر الشلالة,عين وسارة,مسعد,قصر البخاري,بوسعادة,الأبيض سيدي الشيخ'.split(',');
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const toast=m=>{$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',5000)};
+const opts=(a,v,all)=>(all?`<option value="">${all}</option>`:'')+a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+const da=n=>Number(n).toLocaleString('fr-DZ')+' دج';
+const live=a=>a.featured_until&&new Date(a.featured_until)>new Date();
+const now=()=>new Date().toISOString();
+let db,user=null,me=null;
+async function q(p){const{data,error}=await p;if(error)throw error;return data}
+
+const card=a=>`<a class="card ${live(a)?'vip':''}" href="#/ad/${a.id}"><img src="${esc(a.image_url)}" alt="${esc(a.title)}" loading="lazy"><div><h3>${esc(a.title)}</h3><p class="price">${da(a.price)}</p><small>${live(a)?'مميز | ':''}${esc(a.wilaya)} | ${a.views} مشاهدة</small></div></a>`;
+const grid=l=>l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<p><small>لا توجد إعلانات هنا بعد.</small> <a class="btn" href="#/new">انشر إعلاناً</a></p>';
+const pub=()=>db.from('ads').select('*').eq('status','approved');
+
+const searchForm=p=>`<form class="filters" data-f="search"><input name="t" placeholder="ابحث عن إعلان" value="${esc(p.get('t'))}"><select name="c">${opts(CATS,p.get('c'),'كل الفئات')}</select><select name="w">${opts(W,p.get('w'),'كل الولايات')}</select><button>بحث</button></form>`;
+
+const views={
+async home(){
+ const [vip,fresh,top]=await Promise.all([q(pub().gt('featured_until',now()).limit(8)),q(pub().order('created_at',{ascending:false}).limit(8)),q(pub().order('views',{ascending:false}).limit(4))]);
+ return `<section class="hero"><h1>أعلِن، بِع، واكبر في كل الجزائر</h1>${searchForm(new URLSearchParams)}</section>
+ <h2>الفئات</h2><div class="row">${CATS.map(c=>`<a class="btn alt" href="#/search?c=${encodeURIComponent(c)}">${c}</a>`).join('')}</div>
+ ${vip.length?'<h2>إعلانات مميزة</h2>'+grid(vip):''}<h2>أحدث الإعلانات</h2>${grid(fresh)}<h2>الأكثر مشاهدة</h2>${grid(top)}`},
+async search(_,p){
+ let r=pub();const t=(p.get('t')||'').replace(/[%_,()]/g,' ').trim();
+ if(t)r=r.ilike('title',`%${t}%`);if(p.get('c'))r=r.eq('category',p.get('c'));if(p.get('w'))r=r.eq('wilaya',p.get('w'));
+ const l=await q(r.order('featured_until',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(60));
+ l.sort((a,b)=>live(b)-live(a)||b.created_at.localeCompare(a.created_at));
+ return `<h2>البحث</h2>${searchForm(p)}<br>${grid(l)}`},
+async ad(id){
+ const a=await q(db.from('ads').select('*').eq('id',+id).maybeSingle());if(!a)return '<h2>الإعلان غير متوفر</h2>';
+ if(!sessionStorage['v'+a.id]){sessionStorage['v'+a.id]=1;db.rpc('view_ad',{aid:a.id}).then()}
+ const fav=user&&(await q(db.from('favorites').select('ad_id').eq('ad_id',a.id))).length;
+ return `<div class="card narrow ${live(a)?'vip':''}"><img src="${esc(a.image_url)}" alt=""><div><h2>${esc(a.title)}</h2><p class="price">${da(a.price)}</p><small>${esc(a.category)} | ${esc(a.wilaya)}</small><p style="white-space:pre-wrap">${esc(a.description)}</p>
+ <div class="row"><a class="btn" href="tel:${esc(a.phone)}">اتصل ${esc(a.phone)}</a><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/213${esc(a.phone.slice(1))}">واتساب</a><button class="alt" data-a="fav" data-id="${a.id}" data-on="${fav?1:''}">${fav?'إزالة من المفضلة':'حفظ في المفضلة'}</button></div></div></div>`},
+async login(){return `<div class="narrow"><h2>تسجيل الدخول</h2><form data-f="login"><input name="email" type="email" placeholder="البريد الإلكتروني" required><input name="password" type="password" placeholder="كلمة المرور" required><button>دخول</button><button type="button" class="alt" data-a="forgot">نسيت كلمة المرور</button></form>
+ <h2>إنشاء حساب</h2><form data-f="signup"><input name="name" placeholder="الاسم" minlength="2" maxlength="60" required><input name="email" type="email" placeholder="البريد الإلكتروني" required><input name="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" minlength="8" required><button>إنشاء الحساب</button></form></div>`},
+async new(id){
+ let a={};if(id){a=await q(db.from('ads').select('*').eq('id',+id).eq('user_id',user.id).single())}
+ return `<div class="narrow"><h2>${id?'تعديل الإعلان':'نشر إعلان مجاني'}</h2><form data-f="ad" data-id="${id||''}" data-img="${esc(a.image_url)}">
+ <label>صورة الإعلان (حتى 2MB)<input name="img" type="file" accept="image/jpeg,image/png,image/webp" ${id?'':'required'}></label>
+ <input name="title" placeholder="العنوان" minlength="3" maxlength="100" required value="${esc(a.title)}"><textarea name="description" rows="5" placeholder="الوصف" minlength="10" maxlength="3000" required>${esc(a.description)}</textarea>
+ <input name="price" type="number" min="0" placeholder="السعر بالدينار" required value="${esc(a.price)}"><select name="category" required>${opts(CATS,a.category,'اختر الفئة')}</select><select name="wilaya" required>${opts(W,a.wilaya,'اختر الولاية')}</select>
+ <input name="phone" type="tel" pattern="0[0-9]{8,9}" placeholder="رقم الهاتف (يظهر للزوار)" required value="${esc(a.phone||me.phone)}"><button>${id?'حفظ التعديلات':'إرسال للمراجعة'}</button></form></div>`},
+async profile(){
+ const [ads,favs,orders]=await Promise.all([q(db.from('ads').select('*').eq('user_id',user.id).order('id',{ascending:false})),q(db.from('favorites').select('ads(*)')),q(db.from('orders').select('*,plans(name)').order('id',{ascending:false}))]);
+ const st={pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض',paid:'مفعّلة'};
+ return `<h2>ملفي الشخصي</h2><form class="narrow" data-f="profile"><input name="name" value="${esc(me.name)}" required maxlength="60"><input name="phone" value="${esc(me.phone)}" placeholder="الهاتف" maxlength="20"><input name="password" type="password" minlength="8" placeholder="كلمة مرور جديدة (اختياري)"><button>حفظ</button></form>
+ <h2>إعلاناتي</h2>${ads.map(a=>`<div class="item"><a href="#/ad/${a.id}">${esc(a.title)}</a> <small>${st[a.status]}${live(a)?' | مميز':''}</small><div class="row"><a class="btn alt" href="#/new/${a.id}">تعديل</a><button class="alt" data-a="del" data-id="${a.id}" data-img="${esc(a.image_url)}">حذف</button>${a.status==='approved'&&!live(a)?`<button data-a="feature" data-id="${a.id}">تمييز</button>`:''}</div></div>`).join('')||'<small>لم تنشر أي إعلان بعد.</small>'}
+ <h2>اشتراكاتي</h2>${orders.map(o=>`<div class="item">${esc(o.plans?.name)} <small>${st[o.status]}${o.expires_at?` | استعملت ${o.used}/${o.slots} | تنتهي ${o.expires_at.slice(0,10)}`:''}</small></div>`).join('')||'<small>لا توجد اشتراكات.</small>'}
+ <h2>المفضلة</h2>${grid(favs.map(f=>f.ads).filter(Boolean))}`},
+async pricing(){
+ const l=await q(db.from('plans').select('*').eq('active',true).order('price'));
+ return `<h2>الباقات والأسعار</h2><p>النشر العادي مجاني. الإعلان المميز يظهر في أعلى الرئيسية ونتائج البحث.</p><p class="card pad">ادفع إلى: ${esc(PAY_INFO)}<br><small>ثم اكتب رقم العملية. تُفعّل الباقة بعد تحقق الإدارة من الدفع.</small></p><br><div class="grid">${l.map(p=>`<div class="card vip pad"><h3>${esc(p.name)}</h3><h2>${da(p.price)}</h2><p>${p.slots} إعلان مميز لمدة ${p.days} يوماً</p><form data-f="order" data-id="${p.id}"><input name="reference" placeholder="رقم عملية الدفع" minlength="4" maxlength="80" required><button>إرسال طلب الاشتراك</button></form></div>`).join('')}</div>`},
+async contact(){return `<div class="narrow"><h2>اتصل بنا</h2><form data-f="contact"><input name="name" placeholder="الاسم" minlength="2" maxlength="60" required><input name="email" type="email" placeholder="البريد الإلكتروني" maxlength="120" required><textarea name="body" rows="6" placeholder="رسالتك" minlength="5" maxlength="2000" required></textarea><button>إرسال الرسالة</button></form></div>`},
+async admin(tab='ads'){
+ if(me.role!=='admin')return '<h2>هذه الصفحة للإدارة فقط</h2>';
+ const tabs={ads:'الإعلانات',users:'المستخدمون',orders:'المدفوعات',plans:'الباقات',messages:'الرسائل',stats:'الإحصائيات'};
+ const b=(t,a,id,v='')=>`<button class="alt" data-a="${a}" data-id="${id}" data-v="${v}">${t}</button>`;
+ const list=(t,order='id')=>q(db.from(t).select('*').order(order,{ascending:false}).limit(200));
+ let h='';
+ if(tab==='ads'){const l=await list('ads');l.sort((a,c)=>(c.status==='pending')-(a.status==='pending'));
+  h=l.map(a=>`<div class="item"><a href="#/ad/${a.id}">${esc(a.title)}</a> <small>${a.status}</small><div class="row">${b('قبول','status',a.id,'approved')}${b('رفض','status',a.id,'rejected')}<button class="alt" data-a="del" data-id="${a.id}" data-img="${esc(a.image_url)}">حذف</button></div></div>`).join('')}
+ if(tab==='users')h=(await list('profiles','created_at')).map(u=>`<div class="item">${esc(u.name)} <small>${esc(u.phone)} | ${u.role}${u.banned?' | محظور':''}</small> ${u.id===user.id?'':b(u.banned?'رفع الحظر':'حظر','ban',u.id,u.banned?'':1)}</div>`).join('');
+ if(tab==='orders')h=(await list('orders')).map(o=>`<div class="item">طلب ${o.id}: ${da(o.amount)} <small>مرجع ${esc(o.reference)} | ${o.status}</small> ${o.status==='pending'?b('تأكيد الدفع','order',o.id,1)+b('رفض','order',o.id):''}</div>`).join('');
+ if(tab==='plans')h=[...await list('plans'),{}].map(p=>`<form class="filters item" data-f="plan" data-id="${p.id||''}"><label>الاسم<input name="name" required value="${esc(p.name)}"></label><label>السعر<input name="price" type="number" min="0" required value="${esc(p.price)}"></label><label>الأيام<input name="days" type="number" min="1" required value="${esc(p.days)}"></label><label>عدد المميزة<input name="slots" type="number" min="1" required value="${esc(p.slots)}"></label><label>الحالة<select name="active"><option value="true">مفعّلة</option><option value="false" ${p.active===false?'selected':''}>موقوفة</option></select></label><button>${p.id?'حفظ':'إضافة باقة'}</button></form>`).join('');
+ if(tab==='messages')h=(await list('messages')).map(m=>`<div class="item"><b>${esc(m.name)}</b> <small>${esc(m.email)}</small><p>${esc(m.body)}</p>${b('حذف','delmsg',m.id)}</div>`).join('');
+ if(tab==='stats'){const count=async(t,f)=>{let r=db.from(t).select('*',{count:'exact',head:true});if(f)r=r.eq('status',f);const{count:c,error}=await r;if(error)throw error;return c};
+  const [u,a,p,v]=await Promise.all([count('profiles'),count('ads'),count('ads','pending'),list('visits','day')]);
+  h=`<p>المستخدمون: ${u} | الإعلانات: ${a} | بانتظار المراجعة: ${p}</p><h3>الزيارات اليومية</h3>${v.slice(0,30).map(x=>`<div class="item">${x.day}: ${x.total}</div>`).join('')}`}
+ return `<h2>لوحة الإدارة</h2><div class="row">${Object.entries(tabs).map(([k,t])=>`<a class="btn ${k===tab?'':'alt'}" href="#/admin/${k}">${t}</a>`).join('')}</div>${h||'<small>لا توجد بيانات.</small>'}`}
+};
+
+let seq=0;
+async function render(){
+ const n=++seq,[path,query]=location.hash.slice(2).split('?'),[page,arg]=path.split('/');
+ $('#nav').innerHTML=`<a href="#/search">الإعلانات</a><a href="#/pricing">الباقات</a><a href="#/contact">اتصل بنا</a>${user?`<a href="#/profile">حسابي</a>${me?.role==='admin'?'<a href="#/admin">الإدارة</a>':''}<button class="alt" data-a="logout">خروج</button>`:'<a href="#/login">دخول</a>'}<a class="btn" href="#/new">أضف إعلان</a>`;
+ let v=views[page||'home']?page||'home':'home';if(!user&&['new','profile','admin'].includes(v))v='login';
+ try{const h=await views[v](arg,new URLSearchParams(query));if(n===seq){app.innerHTML=h;scrollTo(0,0)}}
+ catch(e){if(n===seq)app.textContent='تعذر تحميل الصفحة: '+e.message}
+}
+const go=h=>location.hash===h?render():location.hash=h;
+const removeImg=url=>{const p=url.split('/object/public/ads/')[1];return p&&db.storage.from('ads').remove([p])};
+
+const forms={
+ search:d=>go('#/search?'+new URLSearchParams(d)),
+ login:async d=>{try{await q(db.auth.signInWithPassword(d));go('#/profile')}catch(e){alert(e.message||JSON.stringify(e))}},
+ signup:async d=>{const r=await q(db.auth.signUp({email:d.email,password:d.password,options:{data:{name:d.name},emailRedirectTo:location.origin+location.pathname}}));r.session?go('#/profile'):toast('تحقق من بريدك لتأكيد الحساب')},
+ ad:async(d,f)=>{
+  const file=f.img.files[0],old=f.dataset.img;let url=old;delete d.img;
+  if(file){if(file.size>2097152)throw Error('حجم الصورة أكبر من 2MB');
+   const path=`${user.id}/${crypto.randomUUID()}`;await q(db.storage.from('ads').upload(path,file,{contentType:file.type}));
+   url=db.storage.from('ads').getPublicUrl(path).data.publicUrl}
+  const row={...d,price:+d.price,image_url:url},id=f.dataset.id;
+  await q(id?db.from('ads').update(row).eq('id',+id):db.from('ads').insert(row));
+  if(file&&old)removeImg(old);toast('تم الإرسال، وسيظهر بعد موافقة الإدارة');go('#/profile')},
+ profile:async d=>{await q(db.from('profiles').update({name:d.name,phone:d.phone}).eq('id',user.id));if(d.password)await q(db.auth.updateUser({password:d.password}));Object.assign(me,{name:d.name,phone:d.phone});toast('تم الحفظ')},
+ order:async(d,f)=>{if(!user)return go('#/login');await q(db.from('orders').insert({plan_id:+f.dataset.id,reference:d.reference}));f.reset();toast('وصل طلبك وسنراجع الدفع')},
+ contact:async(d,f)=>{await q(db.from('messages').insert(d));f.reset();toast('تم إرسال رسالتك')},
+ plan:async(d,f)=>{const row={name:d.name,price:+d.price,days:+d.days,slots:+d.slots,active:d.active==='true'},id=f.dataset.id;await q(id?db.from('plans').update(row).eq('id',+id):db.from('plans').insert(row));toast('تم الحفظ');render()}
+};
+const actions={
+ logout:async()=>{await db.auth.signOut();user=me=null;go('#/')},
+ forgot:async()=>{const email=$('[data-f=login] [name=email]').value;if(!email)return toast('اكتب بريدك أولاً');await q(db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));toast('أرسلنا رابط الاستعادة إلى بريدك')},
+ fav:async b=>{if(!user)return go('#/login');await q(b.on?db.from('favorites').delete().eq('ad_id',+b.id):db.from('favorites').insert({ad_id:+b.id}));render()},
+ del:async b=>{if(!confirm('حذف الإعلان نهائياً؟'))return;await q(db.from('ads').delete().eq('id',+b.id));await removeImg(b.img);render()},
+ feature:async b=>{await q(db.rpc('feature_ad',{aid:+b.id}));toast('أصبح إعلانك مميزاً');render()},
+ status:async b=>{await q(db.from('ads').update({status:b.v}).eq('id',+b.id));render()},
+ ban:async b=>{await q(db.from('profiles').update({banned:!!b.v}).eq('id',b.id));render()},
+ order:async b=>{await q(db.rpc('review_order',{oid:+b.id,ok:!!b.v}));render()},
+ delmsg:async b=>{await q(db.from('messages').delete().eq('id',+b.id));render()}
+};
+async function run(el,fn){if(el)el.disabled=true;try{await fn()}catch(e){toast('خطأ: '+e.message)}finally{if(el)el.disabled=false}}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;run(e.submitter,()=>forms[f.dataset.f](Object.fromEntries(new FormData(f)),f))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)run(b,()=>actions[b.dataset.a](b.dataset))});
+
+async function setUser(s){user=s?.user||null;me=user?await q(db.from('profiles').select('*').eq('id',user.id).single()):null}
+(async()=>{
+ if(SUPABASE_URL.startsWith('PUT'))return app.innerHTML='<h2>الموقع غير مربوط بقاعدة البيانات</h2><p>اتبع خطوات ملف README ثم ضع الرابط والمفتاح في index.html.</p>';
+ try{
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce'}});
+  await setUser((await q(db.auth.getSession())).session);
+  db.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{if(ev==='SIGNED_OUT'||s?.user.id!==user?.id){await setUser(s);render()}if(ev==='PASSWORD_RECOVERY'){go('#/profile');toast('اكتب كلمة مرور جديدة ثم احفظ')}}));
+  if(!sessionStorage.hit){sessionStorage.hit=1;db.rpc('hit').then()}
+  addEventListener('hashchange',render);render();
+ }catch(e){app.textContent='تعذر الاتصال: '+e.message}
+})();
+</script>
+</body>
+</html>
